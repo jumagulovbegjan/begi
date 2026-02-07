@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <button class="add" data-name="Watch">Mahsulot qo‘shish</button>
+
+<!-- Tashqaridagi span -->
+<span class="main-count">0</span>
+
+<!-- Modal -->
+<div class="modal">
+  <div class="cart-items"></div>
+</div>
+<style>
+  .modal { border: 1px solid #ddd; padding: 10px; width: 200px; }
+.item { display: flex; justify-content: space-between; margin: 5px 0; }
+.btn { cursor: pointer; padding: 2px 6px; background: #eee; }
+
+</style>
+<script>
+  let cart = [];
+
+const addBtn = document.querySelector(".add");
+const cartItems = document.querySelector(".cart-items");
+
+const mainCount = document.querySelector(".main-count"); // tashqaridagi span
+
+// Mahsulot qo‘shish
+addBtn.addEventListener("click", () => {
+  const name = addBtn.dataset.name;
+
+  let item = cart.find(i => i.name === name);
+
+  if (!item) {
+    cart.push({ name, amount: 1 });
+  } else {
+    item.amount++;
+  }
+
+  updateCart();
+});
+
+// Modal ichidagi plus/minuslar
+cartItems.addEventListener("click", e => {
+  if (e.target.classList.contains("plus")) {
+    const name = e.target.dataset.name;
+    const item = cart.find(i => i.name === name);
+    item.amount++;
+    updateCart();
+  }
+
+  if (e.target.classList.contains("minus")) {
+    const name = e.target.dataset.name;
+    const item = cart.find(i => i.name === name);
+
+    if (item.amount > 1) {
+      item.amount--;
+    } else {
+      cart = cart.filter(i => i.name !== name);
+    }
+
+    updateCart();
+  }
+});
+
+// Cartni yangilash
+function updateCart() {
+  cartItems.innerHTML = "";
+
+  let total = 0;
+
+  cart.forEach(item => {
+    total += item.amount;
+
+    cartItems.innerHTML += `
+      <div class="item">
+        <span>${item.name}</span>
+
+        <div>
+          <button class="btn minus" data-name="${item.name}">-</button>
+          <span>${item.amount}</span>
+          <button class="btn plus" data-name="${item.name}">+</button>
+        </div>
+      </div>
+    `;
+  });
+
+  mainCount.textContent = total; // tashqaridagi span ham yangilanadi
+}
+
+</script>
+</body>
+</html>
